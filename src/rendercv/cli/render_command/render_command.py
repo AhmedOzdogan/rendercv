@@ -57,6 +57,14 @@ def cli_command_render(
             help='The "locale" field\'s YAML input file.',
         ),
     ] = None,
+    cover_letter: Annotated[
+        pathlib.Path | None,
+        typer.Option(
+            "--cover-letter",
+            "-cl",
+            help='The "cover_letter" field\'s YAML input file.',
+        ),
+    ] = None,
     settings: Annotated[
         pathlib.Path | None,
         typer.Option(
@@ -198,20 +206,27 @@ def cli_command_render(
 ) -> None:
     input_file_path = pathlib.Path(input_file_name).absolute()
 
-    # Resolve design/locale overlay files from YAML settings when not
+    # Resolve design/locale/cover letter overlay files from YAML settings when not
     # provided via CLI flags. collect_input_file_paths already handles
     # parsing the YAML and resolving paths relative to the input file.
-    resolved_files = collect_input_file_paths(input_file_path, design, locale, settings)
+    resolved_files = collect_input_file_paths(
+        input_file_path, design, locale, settings, cover_letter
+    )
     if design is None and "design" in resolved_files:
         design = resolved_files["design"]
     if locale is None and "locale" in resolved_files:
         locale = resolved_files["locale"]
+    if cover_letter is None and "cover_letter" in resolved_files:
+        cover_letter = resolved_files["cover_letter"]
 
     arguments: BuildRendercvModelArguments = {
         "design_yaml_file": design.read_text(encoding="utf-8") if design else None,
         "locale_yaml_file": locale.read_text(encoding="utf-8") if locale else None,
         "settings_yaml_file": (
             settings.read_text(encoding="utf-8") if settings else None
+        ),
+        "cover_letter_yaml_file": (
+            cover_letter.read_text(encoding="utf-8") if cover_letter else None
         ),
         "output_folder": output_folder,
         "typst_path": typst_path,

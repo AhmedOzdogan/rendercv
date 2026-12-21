@@ -70,7 +70,11 @@ def generate_cover_letter_pdf(rendercv_model: RenderCVModel) -> pathlib.Path | N
     pdf_path = resolve_rendercv_file_path(
         rendercv_model, render_command.cover_letter_pdf_path
     )
-    typst_path = pdf_path.with_suffix(".typ")
+    # Keep the Typst source next to the CV's Typst file, not next to the PDF:
+    cv_typst_path = resolve_rendercv_file_path(
+        rendercv_model, render_command.typst_path
+    )
+    typst_path = cv_typst_path.parent / f"{pdf_path.stem}.typ"
     typst_path.write_text(render_cover_letter(rendercv_model), encoding="utf-8")
     typst_compiler = get_typst_compiler(
         rendercv_model._input_file_path, typst_path.parent

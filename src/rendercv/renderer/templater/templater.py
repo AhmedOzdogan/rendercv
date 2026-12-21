@@ -154,11 +154,16 @@ def render_cover_letter(rendercv_model: RenderCVModel) -> str:
     date = date_object_to_string(
         rendercv_model.settings._resolved_current_date,
         locale=rendercv_model.locale,
-        single_date_template="MONTH_NAME DAY, YEAR",
+        single_date_template=letter.date_template,
     )
     letter.salutation = markdown_to_typst(letter.salutation)
     letter.body = [markdown_to_typst(paragraph) for paragraph in letter.body]
     letter.closing = markdown_to_typst(letter.closing)
+    letter.headline = (
+        markdown_to_typst(letter.headline)
+        if letter.headline
+        else rendercv_model.cv.headline
+    )
     letter.signature = (
         markdown_to_typst(letter.signature)
         if letter.signature

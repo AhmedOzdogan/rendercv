@@ -43,6 +43,13 @@ class RenderCommand(BaseModelWithoutExtraKeys):
         default=None,
         description="Path to a YAML file containing the `locale` field.",
     )
+    cover_letter: ExistingPathRelativeToInput | None = pydantic.Field(
+        default=None,
+        description=(
+            "Path to a YAML file containing the `cover_letter` field. Keeps one CV"
+            " file while swapping cover letters per application."
+        ),
+    )
     typst_path: PlannedPathRelativeToInput = pydantic.Field(
         default=pathlib.Path("OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.typ"),
         description=(

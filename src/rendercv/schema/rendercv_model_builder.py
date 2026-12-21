@@ -26,6 +26,7 @@ class BuildRendercvModelArguments(TypedDict, total=False):
     design_yaml_file: str | None
     locale_yaml_file: str | None
     settings_yaml_file: str | None
+    cover_letter_yaml_file: str | None
     output_folder: pathlib.Path | str | None
     typst_path: pathlib.Path | str | None
     pdf_path: pathlib.Path | str | None
@@ -129,6 +130,7 @@ def build_rendercv_dictionary(
         "settings": kwargs.get("settings_yaml_file"),
         "design": kwargs.get("design_yaml_file"),
         "locale": kwargs.get("locale_yaml_file"),
+        "cover_letter": kwargs.get("cover_letter_yaml_file"),
     }
 
     overlay_sources: dict[str, CommentedMap] = {}

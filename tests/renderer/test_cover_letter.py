@@ -2,11 +2,13 @@ import pathlib
 
 import pytest
 
+from rendercv.cli.render_command.run_rendercv import collect_input_file_paths
 from rendercv.renderer.pdf_png import generate_cover_letter_pdf
 from rendercv.renderer.templater.templater import render_cover_letter
 from rendercv.schema.models.cover_letter import CoverLetter
 from rendercv.schema.models.design.built_in_design import available_themes
 from rendercv.schema.models.rendercv_model import RenderCVModel
+from rendercv.schema.rendercv_model_builder import build_rendercv_dictionary_and_model
 
 
 def make_model(base: RenderCVModel, theme: str, output: pathlib.Path) -> RenderCVModel:
@@ -49,3 +51,39 @@ def test_render_cover_letter_content(
 
 def test_no_cover_letter_returns_none(minimal_rendercv_model: RenderCVModel):
     assert generate_cover_letter_pdf(minimal_rendercv_model) is None
+
+
+def test_headline_and_date_template(
+    minimal_rendercv_model: RenderCVModel, tmp_path: pathlib.Path
+):
+    model = make_model(minimal_rendercv_model, "classic", tmp_path / "letter.pdf")
+    assert model.cover_letter is not None
+    model.cover_letter.headline = "Full Stack Entwickler"
+    model.cover_letter.date_template = "DAY. MONTH_NAME YEAR"
+
+    typst = render_cover_letter(model)
+
+    assert "Full Stack Entwickler" in typst
+    assert "30. November 2025" in typst
+
+
+def test_cover_letter_from_separate_file(tmp_path: pathlib.Path):
+    letter_file = tmp_path / "letter.yaml"
+    letter_file.write_text(
+        "cover_letter:\n  salutation: Hallo,\n  body:\n    - Text.\n",
+        encoding="utf-8",
+    )
+    main_yaml = "cv:\n  name: John Doe\nsettings:\n  render_command:\n"
+    main_yaml += "    cover_letter: letter.yaml\n"
+    input_file = tmp_path / "cv.yaml"
+    input_file.write_text(main_yaml, encoding="utf-8")
+
+    files = collect_input_file_paths(input_file)
+    _, model = build_rendercv_dictionary_and_model(
+        main_yaml,
+        input_file_path=input_file,
+        cover_letter_yaml_file=files["cover_letter"].read_text(encoding="utf-8"),
+    )
+
+    assert model.cover_letter is not None
+    assert model.cover_letter.salutation == "Hallo,"

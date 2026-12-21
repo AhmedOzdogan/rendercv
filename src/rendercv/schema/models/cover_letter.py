@@ -13,6 +13,24 @@ class CoverLetter(BaseModelWithoutExtraKeys):
         `settings.current_date` (today by default).
     """
 
+    headline: str | None = pydantic.Field(
+        default=None,
+        description=(
+            "Line under the name on the letter. Defaults to `cv.headline`. Useful"
+            " when the letter needs a job title but the CV header shows something"
+            " else."
+        ),
+    )
+    date_template: str = pydantic.Field(
+        default="MONTH_NAME DAY, YEAR",
+        description=(
+            "Format of the date, which is always `settings.current_date` (today by"
+            " default). Placeholders: MONTH_NAME, MONTH_ABBREVIATION, MONTH,"
+            " MONTH_IN_TWO_DIGITS, DAY, DAY_IN_TWO_DIGITS, YEAR, YEAR_IN_TWO_DIGITS."
+            " E.g., `DAY. MONTH_NAME YEAR` for German. The default value is"
+            " `MONTH_NAME DAY, YEAR`."
+        ),
+    )
     salutation: str = pydantic.Field(
         description="Opening line, e.g., `Dear Hiring Team,`.",
     )

@@ -242,6 +242,25 @@
       "additionalProperties": false,
       "description": "Cover letter content rendered as a separate PDF next to the CV.\n\nWhy:\n    Applications usually need a cover letter that matches the CV. The header\n    (name, headline, contact info) and styling come from `cv` and `design`,\n    so only the letter text lives here. The date is always\n    `settings.current_date` (today by default).",
       "properties": {
+        "headline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Line under the name on the letter. Defaults to `cv.headline`. Useful when the letter needs a job title but the CV header shows something else.",
+          "title": "Headline"
+        },
+        "date_template": {
+          "default": "MONTH_NAME DAY, YEAR",
+          "description": "Format of the date, which is always `settings.current_date` (today by default). Placeholders: MONTH_NAME, MONTH_ABBREVIATION, MONTH, MONTH_IN_TWO_DIGITS, DAY, DAY_IN_TWO_DIGITS, YEAR, YEAR_IN_TWO_DIGITS. E.g., `DAY. MONTH_NAME YEAR` for German. The default value is `MONTH_NAME DAY, YEAR`.",
+          "title": "Date Template",
+          "type": "string"
+        },
         "salutation": {
           "description": "Opening line, e.g., `Dear Hiring Team,`.",
           "title": "Salutation",
@@ -3379,6 +3398,18 @@
           ],
           "default": null,
           "description": "Path to a YAML file containing the `locale` field."
+        },
+        "cover_letter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExistingPathRelativeToInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Path to a YAML file containing the `cover_letter` field. Keeps one CV file while swapping cover letters per application."
         },
         "typst_path": {
           "$ref": "#/$defs/PlannedPathRelativeToInput",

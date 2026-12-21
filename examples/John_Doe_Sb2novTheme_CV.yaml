@@ -356,6 +356,7 @@ settings:
     output_folder: rendercv_output
     design:
     locale:
+    cover_letter:
     typst_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.typ
     pdf_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.pdf
     markdown_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.md

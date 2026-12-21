@@ -81,7 +81,10 @@ def collect_input_file_paths(
     design: pathlib.Path | None = None,
     locale: pathlib.Path | None = None,
     settings: pathlib.Path | None = None,
-) -> dict[Literal["input", "design", "locale", "settings"], pathlib.Path]:
+    cover_letter: pathlib.Path | None = None,
+) -> dict[
+    Literal["input", "design", "locale", "settings", "cover_letter"], pathlib.Path
+]:
     """Collect all input file paths involved in a render.
 
     Why:
@@ -96,13 +99,15 @@ def collect_input_file_paths(
         design: CLI-provided design file path.
         locale: CLI-provided locale file path.
         settings: CLI-provided settings file path.
+        cover_letter: CLI-provided cover letter file path.
 
     Returns:
-        Mapping from role ("input", "design", "locale", "settings") to path.
+        Mapping from role ("input", "design", "locale", "settings",
+        "cover_letter") to path.
     """
-    files: dict[Literal["input", "design", "locale", "settings"], pathlib.Path] = {
-        "input": input_file_path
-    }
+    files: dict[
+        Literal["input", "design", "locale", "settings", "cover_letter"], pathlib.Path
+    ] = {"input": input_file_path}
 
     if design:
         files["design"] = design
@@ -110,8 +115,10 @@ def collect_input_file_paths(
         files["locale"] = locale
     if settings:
         files["settings"] = settings
+    if cover_letter:
+        files["cover_letter"] = cover_letter
 
-    # Also include design/locale files referenced in the YAML itself
+    # Also include design/locale/cover letter files referenced in the YAML itself
     # (CLI flags take precedence, so skip if already provided).
     # If YAML is invalid, watch mode should still start by watching the main file.
     with contextlib.suppress(RenderCVUserValidationError):
@@ -124,6 +131,10 @@ def collect_input_file_paths(
             files["design"] = (input_file_path.parent / rc["design"]).resolve()
         if "locale" not in files and rc.get("locale"):
             files["locale"] = (input_file_path.parent / rc["locale"]).resolve()
+        if "cover_letter" not in files and rc.get("cover_letter"):
+            files["cover_letter"] = (
+                input_file_path.parent / rc["cover_letter"]
+            ).resolve()
 
     return files
 

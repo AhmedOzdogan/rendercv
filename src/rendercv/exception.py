@@ -6,14 +6,16 @@ type YamlSource = Literal[
     "design_yaml_file",
     "locale_yaml_file",
     "settings_yaml_file",
+    "cover_letter_yaml_file",
 ]
-type OverlaySourceKey = Literal["design", "locale", "settings"]
+type OverlaySourceKey = Literal["design", "locale", "settings", "cover_letter"]
 type YamlLocation = tuple[tuple[int, int], tuple[int, int]]
 
 OVERLAY_SOURCE_TO_YAML_SOURCE: dict[OverlaySourceKey, YamlSource] = {
     "design": "design_yaml_file",
     "locale": "locale_yaml_file",
     "settings": "settings_yaml_file",
+    "cover_letter": "cover_letter_yaml_file",
 }
 
 

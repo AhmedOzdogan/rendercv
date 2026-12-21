@@ -31,12 +31,12 @@
       size: {{ design.typography.font_size.name }},
       fill: {{ design.colors.name.as_rgb() }},
     )[{{ cv.name }}],
-{% if cv.headline %}
+{% if cover_letter.headline %}
     text(
       font: "{{ design.typography.font_family.headline }}",
       size: {{ design.typography.font_size.headline }},
       fill: {{ design.colors.headline.as_rgb() }},
-    )[{{ cv.headline }}],
+    )[{{ cover_letter.headline }}],
 {% endif %}
   ),
   text(
