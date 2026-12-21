@@ -198,3 +198,6 @@ mkdocs-material/
 scripts/ats_proof/rendered/
 scripts/ats_proof/results/
 scripts/ats_proof/analysis/
+
+# Personal CVs and cover letters (never committed)
+my_cvs/
