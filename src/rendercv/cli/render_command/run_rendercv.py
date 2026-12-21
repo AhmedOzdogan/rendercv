@@ -9,7 +9,11 @@ import jinja2
 from rendercv.exception import RenderCVUserError, RenderCVUserValidationError
 from rendercv.renderer.html import generate_html
 from rendercv.renderer.markdown import generate_markdown
-from rendercv.renderer.pdf_png import generate_pdf, generate_png
+from rendercv.renderer.pdf_png import (
+    generate_cover_letter_pdf,
+    generate_pdf,
+    generate_png,
+)
 from rendercv.renderer.typst import generate_typst
 from rendercv.schema.rendercv_model_builder import (
     BuildRendercvModelArguments,
@@ -159,6 +163,12 @@ def run_rendercv(
             generate_pdf,
             rendercv_model,
             typst_path,
+        )
+        timed_step(
+            "Generated cover letter PDF",
+            progress,
+            generate_cover_letter_pdf,
+            rendercv_model,
         )
         timed_step(
             "Generated PNG",

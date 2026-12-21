@@ -3,6 +3,7 @@ import pathlib
 import pydantic
 
 from .base import BaseModelWithoutExtraKeys
+from .cover_letter import CoverLetter
 from .cv.cv import Cv
 from .design.classic_theme import ClassicTheme
 from .design.design import Design
@@ -42,6 +43,14 @@ class RenderCVModel(BaseModelWithoutExtraKeys):
         title="Locale Catalog",
         description=(
             "The locale catalog of the CV to allow the support of multiple languages."
+        ),
+    )
+    cover_letter: CoverLetter | None = pydantic.Field(
+        default=None,
+        title="Cover Letter",
+        description=(
+            "Optional cover letter. If given, a separate cover letter PDF is generated"
+            " with the same header and design as the CV."
         ),
     )
     settings: Settings = pydantic.Field(

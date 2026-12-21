@@ -238,6 +238,51 @@
       "title": "ClassicTheme",
       "type": "object"
     },
+    "CoverLetter": {
+      "additionalProperties": false,
+      "description": "Cover letter content rendered as a separate PDF next to the CV.\n\nWhy:\n    Applications usually need a cover letter that matches the CV. The header\n    (name, headline, contact info) and styling come from `cv` and `design`,\n    so only the letter text lives here. The date is always\n    `settings.current_date` (today by default).",
+      "properties": {
+        "salutation": {
+          "description": "Opening line, e.g., `Dear Hiring Team,`.",
+          "title": "Salutation",
+          "type": "string"
+        },
+        "body": {
+          "description": "Paragraphs of the letter. Markdown is supported.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Body",
+          "type": "array"
+        },
+        "closing": {
+          "default": "Sincerely,",
+          "description": "Closing line. The default value is `Sincerely,`.",
+          "title": "Closing",
+          "type": "string"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name under the closing. Defaults to `cv.name`.",
+          "title": "Signature"
+        }
+      },
+      "required": [
+        "salutation",
+        "body"
+      ],
+      "title": "CoverLetter",
+      "type": "object"
+    },
     "CustomConnection": {
       "additionalProperties": false,
       "description": "User-defined contact method with custom icon and URL.\n\nWhy:\n    Built-in social networks cover common platforms, but users need\n    arbitrary contact methods (personal websites, custom platforms).\n    CustomConnection provides a FontAwesome icon, display text, and\n    optional URL for any contact channel.",
@@ -3360,6 +3405,12 @@
           "$ref": "#/$defs/PlannedPathRelativeToInput",
           "default": "OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.png",
           "description": "Output path for PNG files, relative to the input YAML file. The default value is `OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.png`.\n\nThe following placeholders can be used:\n\n- OUTPUT_FOLDER: The output folder path (e.g., rendercv_output)\n- MONTH_NAME: Full name of the month (e.g., January)\n- MONTH_ABBREVIATION: Abbreviation of the month (e.g., Jan)\n- MONTH: Month as a number (e.g., 1)\n- MONTH_IN_TWO_DIGITS: Month as a number in two digits (e.g., 01)\n- DAY: Day of the month (e.g., 5)\n- DAY_IN_TWO_DIGITS: Day of the month in two digits (e.g., 05)\n- YEAR: Year as a number (e.g., 2024)\n- YEAR_IN_TWO_DIGITS: Year as a number in two digits (e.g., 24)\n- NAME: The name of the CV owner (e.g., John Doe)\n- NAME_IN_SNAKE_CASE: The name of the CV owner in snake case (e.g., John_Doe)\n- NAME_IN_LOWER_SNAKE_CASE: The name of the CV owner in lower snake case (e.g., john_doe)\n- NAME_IN_UPPER_SNAKE_CASE: The name of the CV owner in upper snake case (e.g., JOHN_DOE)\n- NAME_IN_KEBAB_CASE: The name of the CV owner in kebab case (e.g., John-Doe)\n- NAME_IN_LOWER_KEBAB_CASE: The name of the CV owner in lower kebab case (e.g., john-doe)\n- NAME_IN_UPPER_KEBAB_CASE: The name of the CV owner in upper kebab case (e.g., JOHN-DOE)\n"
+        },
+        "cover_letter_pdf_path": {
+          "$ref": "#/$defs/PlannedPathRelativeToInput",
+          "default": "OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_Cover_Letter.pdf",
+          "description": "Output path for the cover letter PDF, relative to the input YAML file. Only used when `cover_letter` is given. The default value is `OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_Cover_Letter.pdf`.\n\nThe following placeholders can be used:\n\n- OUTPUT_FOLDER: The output folder path (e.g., rendercv_output)\n- MONTH_NAME: Full name of the month (e.g., January)\n- MONTH_ABBREVIATION: Abbreviation of the month (e.g., Jan)\n- MONTH: Month as a number (e.g., 1)\n- MONTH_IN_TWO_DIGITS: Month as a number in two digits (e.g., 01)\n- DAY: Day of the month (e.g., 5)\n- DAY_IN_TWO_DIGITS: Day of the month in two digits (e.g., 05)\n- YEAR: Year as a number (e.g., 2024)\n- YEAR_IN_TWO_DIGITS: Year as a number in two digits (e.g., 24)\n- NAME: The name of the CV owner (e.g., John Doe)\n- NAME_IN_SNAKE_CASE: The name of the CV owner in snake case (e.g., John_Doe)\n- NAME_IN_LOWER_SNAKE_CASE: The name of the CV owner in lower snake case (e.g., john_doe)\n- NAME_IN_UPPER_SNAKE_CASE: The name of the CV owner in upper snake case (e.g., JOHN_DOE)\n- NAME_IN_KEBAB_CASE: The name of the CV owner in kebab case (e.g., John-Doe)\n- NAME_IN_LOWER_KEBAB_CASE: The name of the CV owner in lower kebab case (e.g., john-doe)\n- NAME_IN_UPPER_KEBAB_CASE: The name of the CV owner in upper kebab case (e.g., JOHN-DOE)\n",
+          "title": "Cover Letter PDF Path"
         },
         "dont_generate_markdown": {
           "default": false,
@@ -9645,6 +9696,19 @@
       "$ref": "#/$defs/Locale",
       "description": "The locale catalog of the CV to allow the support of multiple languages.",
       "title": "Locale Catalog"
+    },
+    "cover_letter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CoverLetter"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional cover letter. If given, a separate cover letter PDF is generated with the same header and design as the CV.",
+      "title": "Cover Letter"
     },
     "settings": {
       "$ref": "#/$defs/Settings",

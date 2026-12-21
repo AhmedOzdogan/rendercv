@@ -360,6 +360,7 @@ settings:
     markdown_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.md
     html_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.html
     png_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.png
+    cover_letter_pdf_path: OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_Cover_Letter.pdf
     dont_generate_markdown: false
     dont_generate_html: false
     dont_generate_typst: false

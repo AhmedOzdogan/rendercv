@@ -5,9 +5,12 @@ from typing import Literal
 
 import jinja2
 
+from rendercv.exception import RenderCVInternalError
 from rendercv.schema.models.rendercv_model import RenderCVModel
 
-from .markdown_parser import markdown_to_html
+from .connections import parse_connections
+from .date import date_object_to_string
+from .markdown_parser import markdown_to_html, markdown_to_typst
 from .model_processor import download_photo_from_url, process_model
 from .string_processor import clean_url
 
@@ -126,6 +129,56 @@ def render_full_template(
         code += f"\n{section_code}"
 
     return code
+
+
+def render_cover_letter(rendercv_model: RenderCVModel) -> str:
+    """Render the cover letter as a standalone Typst document.
+
+    Why:
+        The cover letter reuses the CV's name, headline, contact info, and design
+        so both documents match, but has its own layout (stacked contacts on the
+        right, date line, paragraphs) instead of CV sections.
+
+    Args:
+        rendercv_model: CV model with a `cover_letter` field.
+
+    Returns:
+        Complete Typst document for the cover letter.
+    """
+    if rendercv_model.cover_letter is None:
+        raise RenderCVInternalError("render_cover_letter called without cover_letter")
+    letter = rendercv_model.cover_letter.model_copy()
+    download_photo_from_url(rendercv_model)
+    rendercv_model = process_model(rendercv_model, "typst")
+
+    date = date_object_to_string(
+        rendercv_model.settings._resolved_current_date,
+        locale=rendercv_model.locale,
+        single_date_template="MONTH_NAME DAY, YEAR",
+    )
+    letter.salutation = markdown_to_typst(letter.salutation)
+    letter.body = [markdown_to_typst(paragraph) for paragraph in letter.body]
+    letter.closing = markdown_to_typst(letter.closing)
+    letter.signature = (
+        markdown_to_typst(letter.signature)
+        if letter.signature
+        else rendercv_model.cv.name
+    )
+    connections = [
+        f'#link("{c.url}")[{markdown_to_typst(c.body)}]'
+        if c.url
+        else markdown_to_typst(c.body)
+        for c in parse_connections(rendercv_model)
+    ]
+
+    return render_single_template(
+        "typst",
+        "CoverLetter.j2.typ",
+        rendercv_model,
+        cover_letter=letter,
+        cover_letter_date=date,
+        cover_letter_connections=connections,
+    )
 
 
 def render_html(rendercv_model: RenderCVModel, markdown: str) -> str:

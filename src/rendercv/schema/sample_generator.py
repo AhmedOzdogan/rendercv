@@ -254,6 +254,8 @@ def rendercv_model_to_dictionary(data_model: RenderCVModel) -> dict:
     """
     data_model_as_json = data_model.model_dump_json(
         exclude_none=False,
+        # The optional cover letter is opt-in; keep it out of sample files:
+        exclude={"cover_letter"} if data_model.cover_letter is None else None,
         by_alias=True,
     )
     return json.loads(data_model_as_json)

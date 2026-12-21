@@ -84,6 +84,16 @@ class RenderCommand(BaseModelWithoutExtraKeys):
             f"{file_path_placeholders_description}"
         ),
     )
+    cover_letter_pdf_path: PlannedPathRelativeToInput = pydantic.Field(
+        default=pathlib.Path("OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_Cover_Letter.pdf"),
+        title="Cover Letter PDF Path",
+        description=(
+            "Output path for the cover letter PDF, relative to the input YAML file."
+            " Only used when `cover_letter` is given. The default value is"
+            " `OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_Cover_Letter.pdf`.\n\n"
+            f"{file_path_placeholders_description}"
+        ),
+    )
     dont_generate_markdown: bool = pydantic.Field(
         default=False,
         title="Don't Generate Markdown",

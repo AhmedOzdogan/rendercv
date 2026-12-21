@@ -12,6 +12,7 @@ from rendercv.exception import RenderCVInternalError
 from rendercv.schema.models.rendercv_model import RenderCVModel
 
 from .path_resolver import resolve_rendercv_file_path
+from .templater.templater import render_cover_letter
 
 
 def generate_pdf(
@@ -42,6 +43,39 @@ def generate_pdf(
     copy_photo_next_to_typst_file(rendercv_model, typst_path)
     typst_compiler.compile(input=typst_path, format="pdf", output=pdf_path)
 
+    return pdf_path
+
+
+def generate_cover_letter_pdf(rendercv_model: RenderCVModel) -> pathlib.Path | None:
+    """Generate the cover letter PDF (and its Typst source) if one is defined.
+
+    Why:
+        Cover letters are uploaded separately from the CV in most application
+        portals, so they get their own PDF instead of an extra CV page.
+
+    Args:
+        rendercv_model: CV model, optionally with a `cover_letter` field.
+
+    Returns:
+        Path to generated PDF, or None if there is no cover letter or PDF
+        generation is disabled.
+    """
+    render_command = rendercv_model.settings.render_command
+    if (
+        rendercv_model.cover_letter is None
+        or render_command.dont_generate_typst
+        or render_command.dont_generate_pdf
+    ):
+        return None
+    pdf_path = resolve_rendercv_file_path(
+        rendercv_model, render_command.cover_letter_pdf_path
+    )
+    typst_path = pdf_path.with_suffix(".typ")
+    typst_path.write_text(render_cover_letter(rendercv_model), encoding="utf-8")
+    typst_compiler = get_typst_compiler(
+        rendercv_model._input_file_path, typst_path.parent
+    )
+    typst_compiler.compile(input=typst_path, format="pdf", output=pdf_path)
     return pdf_path
 
 
